@@ -1,0 +1,726 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#171a19">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Library">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+    <title>The Private Library</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">P.B.</div>
+                <div>
+                    <h2>The Private Library</h2>
+                    <span>MY PERSONAL ARCHIVE</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+
+                <p class="nav-heading">LIBRARY</p>
+
+                <button class="nav-item active" data-page="all">
+                    <span>▤</span> All Books
+                </button>
+
+                <button class="nav-item" data-page="reading">
+                    <span>◷</span> Currently Reading
+                </button>
+
+                <button class="nav-item" data-page="finished">
+                    <span>✓</span> Finished
+                </button>
+
+                <button class="nav-item" data-page="wishlist">
+                    <span>♡</span> Want to Read
+                </button>
+
+                <p class="nav-heading collection-heading">COLLECTIONS</p>
+
+                <button class="nav-item" data-page="Fiction">
+                    <span>◇</span> Fiction
+                </button>
+
+                <button class="nav-item" data-page="Philosophy">
+                    <span>◇</span> Philosophy
+                </button>
+
+                <button class="nav-item" data-page="History">
+                    <span>◇</span> History
+                </button>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="offline-status">
+                    <span class="status-dot"></span>
+                    <span>Local library</span>
+                </div>
+
+                <button class="nav-item" data-page="settings">
+                    ⚙ Settings
+                </button>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div class="breadcrumb">
+                    MY LIBRARY <span>/</span> BOOKSHELF
+                </div>
+
+                <div class="topbar-actions">
+                    <span class="sync-status">
+                        <span class="status-dot"></span>
+                        Local mode
+                    </span>
+
+                    <div class="profile-icon">R</div>
+                </div>
+
+            </header>
+
+
+            <section class="welcome-section">
+
+                <div>
+                    <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
+
+                    <h1>A world between<br>
+                    <span>the covers.</span></h1>
+
+                    <p class="welcome-description">
+                        Your books, your thoughts, your own little world.
+                    </p>
+                </div>
+
+                <div class="welcome-decoration">
+                    <span>✦</span>
+                </div>
+
+            </section>
+
+
+            <!-- LIBRARY STATISTICS -->
+            <section class="statistics">
+
+                <div class="stat-card">
+                    <span class="stat-label">TOTAL BOOKS</span>
+                    <strong id="total-books">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">READING</span>
+                    <strong id="reading-count">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">FINISHED</span>
+                    <strong id="finished-count">0</strong>
+                </div>
+
+            </section>
+
+
+            <!-- BOOKSHELF -->
+            <section class="bookshelf-section">
+
+                <div class="section-header">
+
+                    <div>
+                        <p class="eyebrow">THE COLLECTION</p>
+                        <h2 id="section-title">Your Bookshelf</h2>
+                    </div>
+
+                    <span class="book-count" id="book-count">
+                        0 BOOKS
+                    </span>
+
+                </div>
+
+
+                <!-- SEARCH AND FILTERS -->
+                
+            <div class="toolbar">
+
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="search-input"
+                        placeholder="Search by title or author..."
+                    >
+                </div>
+
+                <select id="sort-select">
+                    <option value="title">Title</option>
+                    <option value="author">Author</option>
+                    <option value="year">Publication year</option>
+                </select>
+
+                <button id="import-btn" class="import-btn">
+                    + Import Books
+                </button>
+
+                <!-- LIBRARY BACKUP -->
+<button id="backup-btn" class="backup-btn">
+    ↓ Backup Library
+</button>
+
+<!-- RESTORE LIBRARY -->
+<button id="restore-btn" class="restore-btn">
+    ↑ Restore Library
+</button>
+
+<input
+    type="file"
+    id="backup-file-input"
+    accept=".zip,application/zip"
+    hidden
+>
+
+                <input
+                    type="file"
+                    id="book-file-input"
+                    accept=".epub,.pdf,application/epub+zip,application/pdf"
+                    multiple
+                    hidden
+                >
+
+            </div>
+
+
+
+                <div class="filter-container">
+
+                    <button class="filter-btn active"
+                            data-filter="All">All</button>
+
+                    <button class="filter-btn"
+                            data-filter="Fiction">Fiction</button>
+
+                    <button class="filter-btn"
+                            data-filter="Philosophy">Philosophy</button>
+
+                    <button class="filter-btn"
+                            data-filter="History">History</button>
+
+                    <button class="filter-btn"
+                            data-filter="Science">Science</button>
+
+                </div>
+
+
+                <!-- BOOK GRID -->
+                <div class="book-grid" id="book-grid">
+
+                    <!-- JavaScript generates book cards here -->
+
+                </div>
+
+                <div class="empty-state" id="empty-state" hidden>
+                    <span>◇</span>
+                    <h3>No books found</h3>
+                    <p>Try a different search or category.</p>
+                </div>
+
+            </section>
+
+            <section class="settings-section" id="settings-section" hidden>
+
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">PREFERENCES</p>
+                        <h2>Settings</h2>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Storage</h3>
+                    <p id="settings-storage">Checking…</p>
+                    <p id="settings-persist-status" class="settings-note"></p>
+                    <button id="persist-btn" class="primary-btn" hidden>Protect library from auto-cleanup</button>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Backup</h3>
+                    <p>Download your whole library as one ZIP, or restore from one. Restoring replaces the current library.</p>
+                    <div class="modal-actions">
+                        <button class="primary-btn" id="settings-backup-btn">↓ Backup Library</button>
+                        <button class="secondary-btn" id="settings-restore-btn">↑ Restore Library</button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Install on this device</h3>
+                    <p>Installing gives you a home-screen icon, full-screen reading and offline use.</p>
+                    <p class="settings-note">iPhone / iPad: tap Share, then Add to Home Screen. Android / desktop Chrome: use the button below, or the browser's Install option.</p>
+                    <button id="install-app-btn" class="primary-btn" hidden>Install app</button>
+                </div>
+
+            </section>
+
+            <footer class="footer">
+                THE PRIVATE LIBRARY · EST. 2026
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    
+<!-- BOOK DETAILS MODAL -->
+
+<div class="modal-overlay" id="book-modal" hidden>
+
+    <div class="book-modal">
+
+        <button type="button" class="close-modal" id="close-modal">
+            &times;
+        </button>
+
+        <!-- VIEW MODE -->
+
+        <div id="book-view">
+
+            <div class="modal-content">
+
+                <div class="modal-cover" id="modal-cover"></div>
+
+                <div class="modal-details">
+
+                    <p class="eyebrow">BOOK CATALOGUE</p>
+
+                    <h2 id="modal-title"></h2>
+                    <p id="modal-author" class="modal-author"></p>
+
+                    <div class="modal-meta">
+                        <span id="modal-genre"></span>
+                        <span id="modal-year"></span>
+                    </div>
+
+                    <div class="modal-divider"></div>
+
+                    <h3>About this book</h3>
+                    <p id="modal-description" class="modal-description"></p>
+
+                    <div class="modal-extra">
+                        <p>Publisher: <strong id="modal-publisher"></strong></p>
+                        <p>ISBN: <strong id="modal-isbn"></strong></p>
+                        <p>Language: <strong id="modal-language"></strong></p>
+                        <p>Format: <strong id="modal-format"></strong></p>
+                        <p>File size: <strong id="modal-size"></strong></p>
+                        <p>Status: <strong id="modal-status"></strong></p>
+                        <p>Rating: <strong id="modal-rating"></strong></p>
+                    </div>
+
+                    <div class="modal-actions">
+
+    <button class="primary-btn" id="read-book-btn" hidden>
+        Read Book
+    </button>
+
+    <button class="primary-btn" id="read-pdf-btn" hidden>
+        Read PDF
+    </button>
+
+    <button class="primary-btn" id="edit-book-btn">
+        Edit Book
+    </button>
+
+    <button class="danger-btn" id="delete-book-btn">
+        Delete
+    </button>
+
+</div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- EDIT MODE -->
+
+        <form id="edit-book-form" hidden>
+
+            <p class="eyebrow">PERSONAL ARCHIVE</p>
+            <h2 class="form-heading">Edit Book Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-field">
+                    <label for="edit-title">Title *</label>
+                    <input id="edit-title" required maxlength="200">
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-subtitle">Subtitle</label>
+                    <input id="edit-subtitle" maxlength="200">
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-author">Author</label>
+                    <input id="edit-author" maxlength="200">
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-publisher">Publisher</label>
+                    <input id="edit-publisher" maxlength="200">
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-year">Publication Year</label>
+                    <input id="edit-year" type="number" min="-3000" max="2100">
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-isbn">ISBN</label>
+                    <input id="edit-isbn" maxlength="20">
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-language">Language</label>
+                    <input id="edit-language" maxlength="60">
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-genre">Genre</label>
+                    <select id="edit-genre">
+                        <option>Uncategorised</option>
+                        <option>Fiction</option>
+                        <option>Philosophy</option>
+                        <option>History</option>
+                        <option>Science</option>
+                        <option>Poetry</option>
+                        <option>Biography</option>
+                        <option>Politics</option>
+                        <option>Psychology</option>
+                        <option>Technology</option>
+                        <option>Academic</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-status">Reading Status</label>
+                    <select id="edit-status">
+                        <option value="wishlist">Want to Read</option>
+                        <option value="reading">Currently Reading</option>
+                        <option value="finished">Finished</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="edit-rating">Personal Rating</label>
+                    <select id="edit-rating">
+                        <option value="0">Not rated</option>
+                        <option value="1">★☆☆☆☆</option>
+                        <option value="2">★★☆☆☆</option>
+                        <option value="3">★★★☆☆</option>
+                        <option value="4">★★★★☆</option>
+                        <option value="5">★★★★★</option>
+                    </select>
+                </div>
+
+                <div class="form-field full-width">
+                    <label for="edit-tags">Tags (separate with commas)</label>
+                    <input id="edit-tags" placeholder="Classic, Existentialism, European Literature">
+                </div>
+
+                <div class="form-field full-width">
+                    <label for="edit-description">Description</label>
+                    <textarea id="edit-description" rows="5"></textarea>
+                </div>
+
+                <div class="form-field full-width">
+                    <label for="edit-cover">Book Cover Image</label>
+                    <input id="edit-cover" type="file" accept="image/jpeg,image/png,image/webp">
+                    <small>JPG, PNG or WebP. Maximum 5 MB.</small>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="button" class="secondary-btn" id="cancel-edit">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-btn">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- EPUB READER -->
+
+<div class="reader-overlay" id="reader-overlay" hidden>
+
+    <div class="reader-screen">
+
+        <!-- READER HEADER -->
+
+        <header class="reader-header">
+
+            <div class="reader-book-info">
+                <p>NOW READING</p>
+                <h2 id="reader-title">Book Title</h2>
+            </div>
+
+            <button id="close-reader" class="reader-close">
+                &times;
+            </button>
+
+        </header>
+
+
+        <!-- READER SETTINGS -->
+
+        <div class="reader-toolbar">
+
+            <div class="reader-chapter">
+
+                <label for="reader-toc">CHAPTER</label>
+
+                <select id="reader-toc">
+                    <option value="">Loading chapters...</option>
+                </select>
+
+            </div>
+
+
+            <div class="reader-settings">
+
+                <button id="font-decrease" title="Decrease font size">
+                    A−
+                </button>
+
+                <span id="font-size-label">100%</span>
+
+                <button id="font-increase" title="Increase font size">
+                    A+
+                </button>
+
+                <select id="reader-theme">
+                    <option value="light">Light</option>
+                    <option value="sepia" selected>Sepia</option>
+                    <option value="dark">Dark</option>
+                </select>
+
+            </div>
+
+
+<div class="reader-bookmark-controls">
+
+    <button id="add-bookmark-btn" title="Bookmark this page">
+        ☆ Bookmark
+    </button>
+
+    <button id="show-bookmarks-btn" title="View saved bookmarks">
+        Bookmarks
+    </button>
+
+</div>
+
+
+        </div>
+
+
+<!-- BOOKMARKS PANEL -->
+
+<div class="bookmarks-panel" id="bookmarks-panel" hidden>
+
+    <div class="bookmarks-heading">
+        <h3>My Bookmarks</h3>
+
+        <button id="close-bookmarks">&times;</button>
+    </div>
+
+    <div id="bookmarks-list">
+        <p class="no-bookmarks">
+            No bookmarks saved yet.
+        </p>
+    </div>
+
+</div>
+
+
+        <!-- EPUB CONTENT -->
+
+        <main class="reader-content">
+
+            <div id="epub-viewer"></div>
+
+            <p id="reader-loading">
+                Opening your book...
+            </p>
+
+        </main>
+
+
+        <!-- READER FOOTER -->
+
+        <footer class="reader-footer">
+
+            <button id="reader-prev">
+                ← Previous
+            </button>
+
+            <span id="reader-status">
+                Ready to read
+            </span>
+
+            <button id="reader-next">
+                Next →
+            </button>
+
+        </footer>
+
+    </div>
+
+</div>
+
+<!-- PDF READER -->
+
+<div class="pdf-reader-overlay" id="pdf-reader-overlay" hidden>
+
+    <div class="pdf-reader-screen" id="pdf-reader-screen">
+
+        <header class="pdf-reader-header">
+            <div>
+                <p>NOW READING · PDF</p>
+                <h2 id="pdf-reader-title">Book Title</h2>
+            </div>
+
+            <button id="close-pdf-reader" class="pdf-reader-close">
+                &times;
+            </button>
+        </header>
+
+        <!-- READER TOOLBAR -->
+
+        <div class="pdf-reader-toolbar">
+
+            <div class="pdf-zoom-controls">
+
+                <span>ZOOM</span>
+
+                <button id="pdf-zoom-out">−</button>
+
+                <span id="pdf-zoom-label">100%</span>
+
+                <button id="pdf-zoom-in">+</button>
+
+                <button id="pdf-fit-width">Fit Width</button>
+
+            </div>
+
+            <div class="pdf-theme-controls">
+
+                <span>BACKGROUND</span>
+
+                <select id="pdf-reader-theme">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                    <option value="sepia">Sepia</option>
+                </select>
+
+            </div>
+
+            <div class="pdf-bookmark-controls">
+                <button id="add-pdf-bookmark">☆ Bookmark</button>
+                <button id="show-pdf-bookmarks">Bookmarks</button>
+            </div>
+
+        </div>
+
+        <!-- PDF BOOKMARKS PANEL -->
+
+        <div class="pdf-bookmarks-panel" id="pdf-bookmarks-panel" hidden>
+
+            <div class="pdf-bookmarks-heading">
+
+                <h3>My Bookmarks</h3>
+
+                <button id="close-pdf-bookmarks">&times;</button>
+
+            </div>
+
+            <div id="pdf-bookmarks-list">
+
+                <p class="no-bookmarks">
+                    No bookmarks saved yet.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- PDF CONTENT -->
+
+        <main class="pdf-reader-content" id="pdf-reader-content">
+
+            <p id="pdf-reader-loading">Opening your PDF...</p>
+
+            <canvas id="pdf-page-canvas"></canvas>
+
+        </main>
+
+        <!-- READER FOOTER -->
+
+        <footer class="pdf-reader-footer">
+
+            <button id="pdf-prev-page">← Previous</button>
+
+            <span id="pdf-page-status">Page 0 of 0</span>
+
+            <button id="pdf-next-page">Next →</button>
+
+        </footer>
+
+    </div>
+
+</div>
+
+
+    <script src="js/vendor/jszip.min.js"></script>
+    <script src="js/vendor/epub.min.js"></script>
+    <script type="module" src="js/app.js"></script>    
+
+</body>
+</html>

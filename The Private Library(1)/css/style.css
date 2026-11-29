@@ -1,0 +1,1862 @@
+
+/* =====================================
+   THE PRIVATE LIBRARY
+   Main stylesheet
+===================================== */
+
+:root {
+    --background: #171a19;
+    --sidebar: #1d2220;
+    --surface: #222825;
+    --surface-light: #2b322e;
+
+    --accent: #b99b70;
+    --accent-light: #d5bc95;
+
+    --text: #e8e2d6;
+    --muted: #96988e;
+
+    --border: #353b36;
+
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI", Arial, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+
+/* =====================================
+   APPLICATION LAYOUT
+===================================== */
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+
+/* =====================================
+   SIDEBAR
+===================================== */
+
+.sidebar {
+    width: 255px;
+    flex-shrink: 0;
+
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+
+    padding: 32px 20px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 65px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+
+    border: 1px solid var(--accent);
+    color: var(--accent);
+
+    display: grid;
+    place-items: center;
+
+    font-family: var(--serif);
+    font-size: 25px;
+}
+
+.brand h2 {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: normal;
+}
+
+.brand span {
+    display: block;
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+.nav-heading {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 0 0 16px 12px;
+}
+
+.nav-item {
+    width: 100%;
+    padding: 13px 12px;
+
+    border: none;
+    background: transparent;
+
+    color: #b9bcb3;
+    text-align: left;
+
+    border-radius: 5px;
+    margin-bottom: 5px;
+
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.nav-item span {
+    margin-right: 12px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: var(--surface-light);
+    color: var(--accent-light);
+}
+
+.collection-heading {
+    margin-top: 45px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.offline-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    font-size: 11px;
+    color: var(--muted);
+
+    padding: 15px 12px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    background: #83a58a;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 0 6%;
+}
+
+.topbar {
+    height: 75px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+.breadcrumb span {
+    color: var(--accent);
+    padding: 0 8px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.sync-status {
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-icon {
+    width: 35px;
+    height: 35px;
+
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+
+    display: grid;
+    place-items: center;
+
+    color: var(--accent);
+    font-family: var(--serif);
+}
+
+
+/* =====================================
+   WELCOME SECTION
+===================================== */
+
+.welcome-section {
+    padding: 65px 0 40px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.welcome-section h1 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: normal;
+    line-height: 1.08;
+}
+
+.welcome-section h1 span {
+    color: var(--accent-light);
+    font-style: italic;
+}
+
+.welcome-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+.welcome-decoration {
+    color: var(--accent);
+    font-size: 90px;
+    opacity: 0.6;
+    padding-right: 50px;
+}
+
+
+/* =====================================
+   STATISTICS
+===================================== */
+
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+
+    margin: 20px 0 65px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+
+    padding: 20px 22px;
+}
+
+.stat-label {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.stat-card strong {
+    display: block;
+
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: normal;
+
+    color: var(--accent-light);
+    margin-top: 10px;
+}
+
+
+/* =====================================
+   BOOKSHELF
+===================================== */
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+
+    margin-bottom: 25px;
+}
+
+.section-header h2 {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: normal;
+}
+
+.book-count {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+
+    padding: 0 15px;
+}
+
+.search-box span {
+    color: var(--accent);
+    font-size: 23px;
+}
+
+.search-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    padding: 14px 0;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.search-box input::placeholder {
+    color: var(--muted);
+}
+
+#sort-select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+
+    padding: 0 15px;
+    outline: none;
+    font-size: 11px;
+}
+
+.filter-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    margin-bottom: 30px;
+}
+
+.filter-btn {
+    padding: 8px 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 30px;
+
+    background: transparent;
+    color: var(--muted);
+
+    font-size: 11px;
+    transition: 0.2s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent-light);
+    background: rgba(185, 155, 112, 0.08);
+}
+
+
+/* =====================================
+   BOOK CARDS
+===================================== */
+
+.book-grid {
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(145px, 1fr)
+    );
+
+    gap: 35px 24px;
+    padding-bottom: 50px;
+}
+
+.book-card {
+    cursor: pointer;
+    min-width: 0;
+    transition: transform 0.25s;
+}
+
+.book-card:hover {
+    transform: translateY(-6px);
+}
+
+.book-cover {
+    aspect-ratio: 2 / 3;
+    width: 100%;
+
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 16px;
+
+    border: 1px solid rgba(255,255,255,0.13);
+    box-shadow: 5px 8px 14px rgba(0,0,0,0.3);
+}
+
+.book-cover::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+
+    border: 1px solid rgba(255,255,255,0.25);
+    pointer-events: none;
+}
+
+.cover-title {
+    font-family: var(--serif);
+    font-size: clamp(14px, 1.5vw, 20px);
+    text-align: center;
+    line-height: 1.25;
+    z-index: 1;
+    margin-top: 25px;
+}
+
+.cover-author {
+    font-family: var(--serif);
+    font-size: 9px;
+    text-align: center;
+    letter-spacing: 1px;
+    z-index: 1;
+}
+
+.cover-decoration {
+    text-align: center;
+    font-size: 27px;
+    z-index: 1;
+    opacity: 0.8;
+}
+
+.book-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: normal;
+
+    margin-top: 14px;
+    line-height: 1.35;
+}
+
+.book-author {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+}
+
+.empty-state span {
+    font-size: 40px;
+    color: var(--accent);
+}
+
+.empty-state h3 {
+    font-family: var(--serif);
+    font-size: 23px;
+    font-weight: normal;
+    margin: 12px 0;
+}
+
+.empty-state p {
+    font-size: 12px;
+}
+
+
+/* =====================================
+   BOOK DETAILS MODAL
+===================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(6px);
+
+    display: grid;
+    place-items: center;
+
+    padding: 20px;
+}
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.book-modal {
+    position: relative;
+
+    width: min(750px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+
+    background: #202623;
+    border: 1px solid var(--border);
+
+    padding: 45px;
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+
+    border: none;
+    background: transparent;
+
+    color: var(--muted);
+    font-size: 30px;
+}
+
+.close-modal:hover {
+    color: var(--accent);
+}
+
+.modal-content {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 35px;
+}
+
+.modal-cover {
+    aspect-ratio: 2 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-shadow: 5px 10px 20px rgba(0,0,0,0.4);
+}
+
+.modal-cover .cover-title {
+    font-size: 23px;
+}
+
+.modal-details h2 {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: normal;
+    line-height: 1.2;
+}
+
+.modal-author {
+    color: var(--accent-light);
+    margin-top: 10px;
+    font-family: var(--serif);
+}
+
+.modal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    color: var(--muted);
+    font-size: 11px;
+
+    margin-top: 20px;
+}
+
+.modal-divider {
+    border-top: 1px solid var(--border);
+    margin: 25px 0;
+}
+
+.modal-details h3 {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: normal;
+    margin-bottom: 12px;
+}
+
+.modal-description {
+    color: #b3b5ac;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.modal-extra {
+    margin-top: 25px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 2.2;
+}
+
+.modal-extra strong {
+    color: var(--accent-light);
+    font-weight: normal;
+}
+
+.primary-btn {
+    margin-top: 20px;
+    padding: 12px 22px;
+
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #171a19;
+
+    font-size: 11px;
+}
+
+.primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.footer {
+    border-top: 1px solid var(--border);
+
+    padding: 25px 0;
+    text-align: center;
+
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 800px) {
+
+    .sidebar {
+        width: 190px;
+        padding: 25px 12px;
+    }
+
+    .main-content {
+        padding: 0 4%;
+    }
+
+    .welcome-decoration {
+        display: none;
+    }
+
+    .book-grid {
+        grid-template-columns: repeat(
+            auto-fill,
+            minmax(125px, 1fr)
+        );
+    }
+}
+
+@media (max-width: 600px) {
+
+    .app-container {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        padding: 15px;
+
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+        margin-bottom: 15px;
+    }
+
+    .navigation {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+    }
+
+    .nav-heading,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-item {
+        white-space: nowrap;
+        width: auto;
+        padding: 10px;
+    }
+
+    .topbar {
+        height: 55px;
+    }
+
+    .sync-status {
+        display: none;
+    }
+
+    .welcome-section {
+        padding: 40px 0 25px;
+    }
+
+    .statistics {
+        gap: 8px;
+        margin-bottom: 45px;
+    }
+
+    .stat-card {
+        padding: 13px;
+    }
+
+    .stat-label {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .stat-card strong {
+        font-size: 24px;
+    }
+
+    .book-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 25px 18px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+    }
+
+    #sort-select {
+        padding: 12px;
+    }
+
+    .book-modal {
+        padding: 35px 20px;
+    }
+
+    .modal-content {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-cover {
+        width: 145px;
+        margin: auto;
+    }
+
+    .modal-details h2 {
+        font-size: 25px;
+    }
+}
+
+
+/* =====================================
+   BOOK IMPORT
+===================================== */
+
+.import-btn {
+    padding: 0 20px;
+
+    background: var(--accent);
+    color: #171a19;
+
+    border: 1px solid var(--accent);
+
+    font-size: 11px;
+    white-space: nowrap;
+
+    transition: 0.2s;
+}
+
+.import-btn:hover {
+    background: var(--accent-light);
+    border-color: var(--accent-light);
+}
+
+@media (max-width: 600px) {
+
+    .import-btn {
+        padding: 12px 16px;
+    }
+
+}
+
+/* =====================================
+   LIBRARY BACKUP AND RESTORE
+===================================== */
+
+.backup-btn,
+.restore-btn {
+    padding: 0 16px;
+    background: transparent;
+    color: var(--accent-light);
+    border: 1px solid var(--accent);
+    font-size: 11px;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.backup-btn:hover,
+.restore-btn:hover {
+    background: rgba(185, 155, 112, 0.12);
+}
+
+@media (max-width: 600px) {
+    .backup-btn,
+    .restore-btn {
+        padding: 12px 16px;
+    }
+}
+
+
+/* =====================================
+   METADATA EDITOR
+===================================== */
+
+.modal-actions,
+.form-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.danger-btn {
+    padding: 12px 20px;
+    background: transparent;
+    border: 1px solid #a85f5f;
+    color: #d99a9a;
+    font-size: 11px;
+}
+
+.danger-btn:hover {
+    background: rgba(168, 95, 95, 0.12);
+}
+
+.secondary-btn {
+    padding: 12px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+}
+
+.secondary-btn:hover {
+    border-color: var(--accent);
+}
+
+.form-heading {
+    font-family: var(--serif);
+    font-size: 29px;
+    font-weight: normal;
+    margin-bottom: 25px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-field label {
+    color: var(--accent-light);
+    font-size: 11px;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 12px;
+    outline: none;
+    font-size: 12px;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    border-color: var(--accent);
+}
+
+.form-field textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.form-field small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+}
+
+
+
+/* =====================================
+   EPUB READER
+===================================== */
+
+.reader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    background: #171a19;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.reader-overlay[hidden] {
+    display: none;
+}
+
+.reader-screen {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    background: #202623;
+    color: var(--text);
+}
+
+
+/* HEADER */
+
+.reader-header {
+    min-height: 75px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 5%;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.reader-book-info p {
+    color: var(--accent);
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.reader-book-info h2 {
+    font-family: var(--serif);
+    font-weight: normal;
+    font-size: 20px;
+}
+
+.reader-close {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 32px;
+}
+
+.reader-close:hover {
+    color: var(--accent);
+}
+
+
+/* TOOLBAR */
+
+.reader-toolbar {
+    min-height: 65px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    padding: 10px 5%;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.reader-chapter,
+.reader-settings {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.reader-chapter label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.reader-toolbar select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    font-size: 11px;
+    max-width: 230px;
+}
+
+.reader-settings button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+}
+
+.reader-settings button:hover {
+    border-color: var(--accent);
+}
+
+#font-size-label {
+    color: var(--muted);
+    font-size: 11px;
+    min-width: 40px;
+    text-align: center;
+}
+
+
+/* READING AREA */
+
+.reader-content {
+    flex: 1;
+    min-height: 0;
+
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+
+    overflow: hidden;
+}
+
+#epub-viewer {
+    width: min(900px, 100%);
+    height: 100%;
+    min-height: 0;
+}
+
+#reader-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    color: var(--muted);
+    font-family: var(--serif);
+    font-size: 16px;
+
+    pointer-events: none;
+}
+
+
+/* FOOTER */
+
+.reader-footer {
+    min-height: 65px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 10px 5%;
+
+    border-top: 1px solid var(--border);
+}
+
+.reader-footer button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--accent-light);
+    padding: 10px 18px;
+    font-size: 11px;
+}
+
+.reader-footer button:hover {
+    border-color: var(--accent);
+    background: rgba(185, 155, 112, 0.08);
+}
+
+#reader-status {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .reader-header {
+        padding: 12px 16px;
+    }
+
+    .reader-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 16px;
+    }
+
+    .reader-chapter,
+    .reader-settings {
+        justify-content: space-between;
+    }
+
+    .reader-chapter select {
+        flex: 1;
+    }
+
+    .reader-footer {
+        padding: 10px 12px;
+    }
+
+    .reader-footer button {
+        padding: 9px 12px;
+    }
+
+}
+
+
+/* =====================================
+   IMMERSIVE READER WITH HIDDEN TOOLBARS
+===================================== */
+
+.reader-overlay {
+    padding: 0;
+    background: #f1e5cb;
+}
+
+.reader-screen {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    position: relative;
+}
+
+/* Floating top toolbar */
+.reader-header,
+.reader-toolbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    background: rgba(30, 35, 31, 0.96);
+    color: #f1e5cb;
+}
+
+.reader-header {
+    top: 0;
+    padding: 14px 24px;
+}
+
+.reader-toolbar {
+    top: 65px;
+    padding: 12px 24px;
+}
+
+/* Floating bottom toolbar */
+.reader-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    background: rgba(30, 35, 31, 0.96);
+    color: #f1e5cb;
+    padding: 14px 24px;
+}
+
+/* Reveal controls when hovering near screen edges */
+.reader-screen.controls-visible .reader-header,
+.reader-screen.controls-visible .reader-toolbar,
+.reader-screen.controls-visible .reader-footer {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Book occupies the entire screen */
+.reader-content {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+}
+
+#epub-viewer {
+    width: min(100%, 1100px);
+    height: 100%;
+    margin: 0 auto;
+}
+
+#epub-viewer iframe {
+    border: none !important;
+}
+
+/* Loading message */
+#reader-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 30;
+}
+
+@media (max-width: 650px) {
+    .reader-header {
+        padding: 10px 14px;
+    }
+
+    .reader-toolbar {
+        top: 55px;
+        padding: 10px;
+        flex-wrap: wrap;
+    }
+
+    .reader-footer {
+        padding: 10px;
+    }
+
+    .reader-settings {
+        gap: 6px;
+    }
+}
+
+
+/* =====================================
+   READER BOOKMARKS
+===================================== */
+
+.reader-bookmark-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.reader-bookmark-controls button {
+    background: transparent;
+    color: #f1e5cb;
+    border: 1px solid rgba(241, 229, 203, 0.3);
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.reader-bookmark-controls button:hover {
+    border-color: #b99b70;
+    color: #d7bd94;
+}
+
+.bookmarks-panel {
+    position: absolute;
+    z-index: 30;
+    top: 125px;
+    right: 20px;
+    width: min(360px, calc(100% - 40px));
+    max-height: 65vh;
+    overflow-y: auto;
+
+    background: #202623;
+    color: #eee5d4;
+    border: 1px solid #78694f;
+    padding: 20px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+}
+
+.bookmarks-panel[hidden] {
+    display: none;
+}
+
+.bookmarks-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.bookmarks-heading h3 {
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: normal;
+}
+
+#close-bookmarks {
+    background: transparent;
+    border: none;
+    color: #eee5d4;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.bookmark-item {
+    padding: 13px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bookmark-item strong {
+    display: block;
+    color: #d7bd94;
+    font-family: Georgia, serif;
+    font-weight: normal;
+    margin-bottom: 5px;
+}
+
+.bookmark-item p {
+    color: #aaa99f;
+    font-size: 11px;
+    margin-bottom: 10px;
+}
+
+.bookmark-item button {
+    background: transparent;
+    border: 1px solid #78694f;
+    color: #eee5d4;
+    padding: 6px 10px;
+    margin-right: 6px;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.bookmark-item button:hover {
+    border-color: #b99b70;
+}
+
+.no-bookmarks {
+    color: #aaa99f;
+    font-size: 12px;
+    padding: 15px 0;
+}
+
+/* =====================================
+   PDF READER — IMMERSIVE INTERFACE
+===================================== */
+
+.pdf-reader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: #171a19;
+}
+
+.pdf-reader-overlay[hidden] {
+    display: none !important;
+}
+
+.pdf-reader-screen {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: #202623;
+    color: var(--text);
+    overflow: hidden;
+}
+
+/* HEADER */
+
+.pdf-reader-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+
+    min-height: 70px;
+    padding: 12px 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: rgba(30, 35, 31, 0.97);
+    border-bottom: 1px solid var(--border);
+}
+
+.pdf-reader-header p {
+    color: var(--accent);
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.pdf-reader-header h2 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: normal;
+}
+
+.pdf-reader-close {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 32px;
+    cursor: pointer;
+}
+
+/* TOOLBAR */
+
+.pdf-reader-toolbar {
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    z-index: 20;
+
+    min-height: 60px;
+    padding: 10px 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    background: rgba(30, 35, 31, 0.97);
+    border-bottom: 1px solid var(--border);
+}
+
+.pdf-zoom-controls,
+.pdf-theme-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pdf-reader-toolbar span,
+.pdf-reader-toolbar .pdf-zoom-controls > span:first-child,
+.pdf-reader-toolbar .pdf-theme-controls > span:first-child {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.pdf-reader-toolbar button,
+.pdf-reader-toolbar select {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.pdf-reader-toolbar button:hover {
+    border-color: var(--accent);
+}
+
+.pdf-reader-toolbar select option {
+    background: #202623;
+    color: white;
+}
+
+#pdf-zoom-label {
+    min-width: 45px;
+    text-align: center;
+}
+
+/* READING AREA */
+
+.pdf-reader-content {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    overflow: auto;
+    padding: 150px 20px 90px;
+
+    background: #303532;
+    transition: background 0.2s ease;
+}
+
+#pdf-page-canvas {
+    display: block;
+    max-width: none;
+    height: auto;
+    background: white;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.4);
+}
+
+#pdf-reader-loading {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--muted);
+    z-index: 30;
+}
+
+/* FOOTER */
+
+.pdf-reader-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+
+    min-height: 65px;
+    padding: 10px 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: rgba(30, 35, 31, 0.97);
+    border-top: 1px solid var(--border);
+}
+
+.pdf-reader-footer button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--accent-light);
+    padding: 10px 18px;
+    cursor: pointer;
+}
+
+.pdf-reader-footer button:hover {
+    border-color: var(--accent);
+}
+
+.pdf-reader-footer button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+#pdf-page-status {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* IMMERSIVE CONTROLS */
+
+.pdf-reader-header,
+.pdf-reader-toolbar,
+.pdf-reader-footer {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.pdf-reader-screen.controls-visible .pdf-reader-header,
+.pdf-reader-screen.controls-visible .pdf-reader-toolbar,
+.pdf-reader-screen.controls-visible .pdf-reader-footer {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+
+    .pdf-reader-toolbar {
+        top: 65px;
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+
+    .pdf-zoom-controls,
+    .pdf-theme-controls {
+        gap: 6px;
+    }
+
+    .pdf-reader-content {
+        padding-top: 145px;
+    }
+
+    .pdf-reader-footer {
+        padding: 10px;
+    }
+
+}
+
+/* PDF BOOKMARK CONTROLS */
+
+.pdf-bookmark-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 20px;
+    background: #252a27;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pdf-bookmark-controls button {
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    background: transparent;
+    color: #e5dfd2;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+
+.pdf-bookmark-controls button:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+
+/* PDF BOOKMARKS PANEL */
+
+.pdf-bookmarks-panel {
+    position: absolute;
+    top: 125px;
+    right: 25px;
+    z-index: 20;
+    width: min(360px, calc(100% - 40px));
+    max-height: 65%;
+    overflow-y: auto;
+    padding: 18px;
+    background: #252a27;
+    color: #e5dfd2;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+}
+
+.pdf-bookmarks-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.pdf-bookmarks-heading h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.pdf-bookmarks-heading button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.pdf-bookmark-item {
+    padding: 12px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pdf-bookmark-item p {
+    margin: 5px 0;
+    font-size: 13px;
+    color: #c4bdae;
+}
+
+.pdf-bookmark-item button {
+    margin: 5px 6px 0 0;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 5px;
+    background: transparent;
+    color: #e5dfd2;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.pdf-bookmark-item button:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.pdf-bookmarks-panel .no-bookmarks {
+    color: #aaa;
+    font-size: 13px;
+}
+
+/* =====================================
+   PHASE 1: TOUCH, TOASTS, SETTINGS
+===================================== */
+
+body { -webkit-tap-highlight-color: transparent; }
+.pdf-reader-content { touch-action: pan-x pan-y pinch-zoom; }
+
+.toast-container {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 300;
+    width: min(420px, calc(100% - 32px));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.toast {
+    background: #2b322e;
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 12px 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-line;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    animation: toast-in 0.2s ease;
+}
+
+.toast.error { border-color: #a85f5f; }
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.bookshelf-section[hidden],
+.settings-section[hidden] { display: none; }
+
+.settings-section { padding-bottom: 50px; }
+
+.settings-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 16px;
+}
+
+.settings-card h3 {
+    font-family: var(--serif);
+    font-weight: normal;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.settings-card p {
+    color: #b3b5ac;
+    font-size: 12px;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+.settings-card .settings-note { color: var(--muted); margin-top: 8px; }
+
+.pdf-reader-toolbar .pdf-bookmark-controls {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+.pdf-bookmark-item strong {
+    color: var(--accent-light);
+    font-family: var(--serif);
+    font-weight: normal;
+}
+
+@media (max-width: 600px) {
+
+    .sidebar-bottom { display: block; margin-top: 8px; }
+    .sidebar-bottom .offline-status { display: none; }
+    .sidebar-bottom .nav-item { width: auto; padding: 10px; }
+
+    .toolbar { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+    .search-box { flex: 1 1 100%; }
+    #sort-select { flex: 1 1 100%; }
+    .import-btn, .backup-btn, .restore-btn { flex: 1 1 auto; }
+
+    .pdf-bookmarks-panel,
+    .bookmarks-panel { top: 190px; }
+
+    .reader-bookmark-controls { width: 100%; }
+}
