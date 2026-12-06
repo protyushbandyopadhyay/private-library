@@ -183,12 +183,6 @@ let sortBy = "title";
 
 /* 6. HELPER FUNCTIONS */
 
-const STATUS_LABELS = {
-    wishlist: "Want to Read",
-    reading: "Currently Reading",
-    finished: "Finished"
-};
-
 function getTitleFromFilename(filename) {
 
     return filename
@@ -379,14 +373,16 @@ async function extractPdfMetadata(file) {
 
     let pdf;
     let loadingTask;
+    let blobUrl = null;
 
     try {
 
         // Load the PDF.
-        const data = new Uint8Array(await file.arrayBuffer());
+        blobUrl = URL.createObjectURL(file);
 
         loadingTask = pdfjsLib.getDocument({
-            data: data
+            url: blobUrl,
+            disableAutoFetch: true
         });
 
         pdf = await loadingTask.promise;
@@ -484,6 +480,10 @@ async function extractPdfMetadata(file) {
             await loadingTask.destroy();
         }
 
+        if (blobUrl) {
+            URL.revokeObjectURL(blobUrl);
+        }
+
     }
 
     return metadata;
@@ -509,6 +509,7 @@ async function importBooks(files) {
     let imported = 0;
     let duplicates = 0;
     let unsupported = 0;
+    const failed = [];
 
     for (const file of files) {
 
@@ -616,6 +617,7 @@ const book = {
         catch (error) {
 
             console.error("Import failed:", error);
+            failed.push(`${file.name}: ${error.name} - ${error.message}`);
 
         }
 
@@ -624,11 +626,12 @@ const book = {
     renderBooks();
     updateStatistics();
 
-    notify(
+    alert(
         `Import complete!\n\n` +
         `Imported: ${imported}\n` +
         `Duplicates: ${duplicates}\n` +
-        `Unsupported: ${unsupported}`
+        `Unsupported: ${unsupported}` +
+        (failed.length ? `\n\nFailed:\n${failed.join("\n")}` : "")
     );
 
 }
@@ -884,7 +887,7 @@ function openBookDetails(bookId) {
         book.fileSizeLabel || "Unknown";
 
     document.getElementById("modal-status").textContent =
-        STATUS_LABELS[book.status] || "Want to Read";
+        book.status || "wishlist";
 
     document.getElementById("modal-rating").textContent =
         book.rating
@@ -1043,11 +1046,6 @@ document.querySelectorAll(".nav-item").forEach(button => {
 
         renderBooks();
 
-        const showSettings = page === "settings";
-        document.querySelector(".bookshelf-section").hidden = showSettings;
-        document.getElementById("settings-section").hidden = !showSettings;
-        if (showSettings) refreshSettings();
-
     });
 
 });
@@ -1068,7 +1066,6 @@ fileInput.addEventListener("change", async event => {
     if (files.length > 0) {
 
         await importBooks(files);
-        requestPersistence();
 
     }
 
@@ -1135,9 +1132,7 @@ readerScreen.querySelectorAll(
         readerScreen.classList.add("controls-visible");
     });
 
-    control.addEventListener("mouseleave", () => {
-        if (!window.matchMedia("(hover: none)").matches) showReaderControls();
-    });
+    control.addEventListener("mouseleave", showReaderControls);
 });
 
 
@@ -1148,6 +1143,9 @@ async function startApplication() {
     try {
 
         db = await openDatabase();
+
+        // Ask the browser not to evict / limit large stored books.
+        try { await navigator.storage?.persist?.(); } catch (e) {}
 
         books = await getAllBooks();
 
@@ -1162,7 +1160,7 @@ async function startApplication() {
 
         console.error("Database error:", error);
 
-        notify(
+        alert(
             "Unable to open your library database. " +
             "Check the browser console for details."
         );
@@ -1285,7 +1283,7 @@ document.getElementById("edit-book-form")
 
             if (!allowedTypes.includes(newCover.type)) {
 
-                notify("Please select a JPG, PNG or WebP image.");
+                alert("Please select a JPG, PNG or WebP image.");
 
                 return;
 
@@ -1293,7 +1291,7 @@ document.getElementById("edit-book-form")
 
             if (newCover.size > 5 * 1024 * 1024) {
 
-                notify("Cover image must be smaller than 5 MB.");
+                alert("Cover image must be smaller than 5 MB.");
 
                 return;
 
@@ -1363,14 +1361,14 @@ document.getElementById("edit-book-form")
 
             openBookDetails(book.id);
 
-            notify("Book details saved successfully.");
+            alert("Book details saved successfully.");
 
         }
         catch (error) {
 
             console.error(error);
 
-            notify("Unable to save book details.");
+            alert("Unable to save book details.");
 
         }
 
@@ -1409,14 +1407,14 @@ document.getElementById("delete-book-btn")
 
             updateStatistics();
 
-            notify("Book deleted successfully.");
+            alert("Book deleted successfully.");
 
         }
         catch (error) {
 
             console.error(error);
 
-            notify("Unable to delete this book.");
+            alert("Unable to delete this book.");
 
         }
 
@@ -1516,11 +1514,9 @@ async function createLibraryBackup() {
 
             type: "blob",
 
-            compression: "DEFLATE",
+            compression: "STORE",
 
-            compressionOptions: {
-                level: 6
-            }
+            streamFiles: true
 
         });
 
@@ -1546,7 +1542,7 @@ async function createLibraryBackup() {
         URL.revokeObjectURL(url);
 
 
-        notify(
+        alert(
             `Backup created successfully!\n\n` +
             `Books backed up: ${backupBooks.length}`
         );
@@ -1556,7 +1552,7 @@ async function createLibraryBackup() {
 
         console.error("Backup failed:", error);
 
-        notify("Unable to create library backup.");
+        alert("Unable to create library backup.");
 
     }
 
@@ -1605,8 +1601,8 @@ async function restoreLibraryBackup(file) {
         }
 
 
-        // Prepare restored records before modifying IndexedDB.
-        const restoredBooks = [];
+        // Validate every record and archive entry BEFORE touching IndexedDB.
+        const restoredRecords = [];
 
         const restoredIds = new Set();
 
@@ -1625,94 +1621,39 @@ async function restoreLibraryBackup(file) {
 
             restoredIds.add(record.id);
 
-
             const book = { ...record };
 
             const filePath = book.filePath;
             const coverPath = book.coverPath;
+            const fileType = record.fileType || "";
+            const coverType = record.coverType || "";
 
             delete book.filePath;
             delete book.fileType;
             delete book.coverPath;
             delete book.coverType;
 
-
-            // Restore original book file.
-            if (filePath) {
-
-                const archivedFile = zip.file(filePath);
-
-                if (!archivedFile) {
-
-                    throw new Error(
-                        `Missing book file: ${filePath}`
-                    );
-
-                }
-
-                const fileBlob = await archivedFile.async("blob");
-
-                book.file = new Blob(
-                    [fileBlob],
-                    { type: record.fileType || "" }
-                );
-
-            } else {
-
-                book.file = null;
-
+            if (filePath && !zip.file(filePath)) {
+                throw new Error(`Missing book file: ${filePath}`);
             }
 
-
-            // Restore cover image.
-            if (coverPath) {
-
-                const archivedCover = zip.file(coverPath);
-
-                if (!archivedCover) {
-
-                    throw new Error(
-                        `Missing cover: ${coverPath}`
-                    );
-
-                }
-
-                const coverBlob = await archivedCover.async("blob");
-
-                book.cover = new Blob(
-                    [coverBlob],
-                    { type: record.coverType || "" }
-                );
-
-            } else {
-
-                book.cover = null;
-
+            if (coverPath && !zip.file(coverPath)) {
+                throw new Error(`Missing cover: ${coverPath}`);
             }
 
-
-            restoredBooks.push(book);
+            restoredRecords.push({
+                book, filePath, coverPath, fileType, coverType
+            });
 
         }
 
 
-        // Replace the existing IndexedDB collection.
+        // Clear the existing collection.
         await new Promise((resolve, reject) => {
 
-            const transaction = db.transaction(
-                STORE_NAME,
-                "readwrite"
-            );
+            const transaction = db.transaction(STORE_NAME, "readwrite");
 
-            const store = transaction.objectStore(STORE_NAME);
-
-            store.clear();
-
-            restoredBooks.forEach(book => {
-
-                store.put(book);
-
-            });
+            transaction.objectStore(STORE_NAME).clear();
 
             transaction.oncomplete = () => resolve();
 
@@ -1725,6 +1666,31 @@ async function restoreLibraryBackup(file) {
         });
 
 
+        // Restore one book at a time so large libraries never sit
+        // fully in memory.
+        for (const item of restoredRecords) {
+
+            const { book } = item;
+
+            book.file = item.filePath
+                ? new Blob(
+                    [await zip.file(item.filePath).async("blob")],
+                    { type: item.fileType }
+                )
+                : null;
+
+            book.cover = item.coverPath
+                ? new Blob(
+                    [await zip.file(item.coverPath).async("blob")],
+                    { type: item.coverType }
+                )
+                : null;
+
+            await updateBook(book);
+
+        }
+
+
         // Refresh application data.
         books = await getAllBooks();
 
@@ -1733,7 +1699,7 @@ async function restoreLibraryBackup(file) {
         updateStatistics();
 
 
-        notify(
+        alert(
             `Library restored successfully!\n\n` +
             `Books restored: ${books.length}`
         );
@@ -1743,7 +1709,7 @@ async function restoreLibraryBackup(file) {
 
         console.error("Restore failed:", error);
 
-        notify(
+        alert(
             "Unable to restore library.\n\n" +
             error.message
         );
@@ -1867,13 +1833,20 @@ let activePdfPage = 1;
 let activePdfRenderTask = null;
 
 let pdfZoom = 1;
-let pdfLastRenderedPage = 0;
 let pdfFitWidth = true;
 let pdfControlsTimeout = null;
 
 let activePdfBookId = null;
 let pdfProgressSaveTimeout = null;
 let pendingPdfPage = null;
+let pdfBlobUrl = null;
+
+function revokePdfUrl() {
+    if (pdfBlobUrl) {
+        URL.revokeObjectURL(pdfBlobUrl);
+        pdfBlobUrl = null;
+    }
+}
 
 
 /* OPEN PDF READER */
@@ -1883,7 +1856,7 @@ async function openPdfReader(bookId) {
     const book = books.find(item => item.id === bookId);
 
     if (!book || !(book.file instanceof Blob)) {
-        notify("The original PDF file is unavailable.");
+        alert("The original PDF file is unavailable.");
         return;
     }
 
@@ -1912,8 +1885,6 @@ async function openPdfReader(bookId) {
 pdfFitWidth = true;
 
 document.getElementById("pdf-reader-theme").value = "dark";
-pdfLastRenderedPage = 0;
-document.getElementById("pdf-bookmarks-panel").hidden = true;
 
 document.getElementById("pdf-reader-content")
     .style.background = "#303532";
@@ -1929,12 +1900,12 @@ showPdfControls();
         }
 
         // Load the PDF stored in IndexedDB.
-        const data = new Uint8Array(
-            await book.file.arrayBuffer()
-        );
+        revokePdfUrl();
+        pdfBlobUrl = URL.createObjectURL(book.file);
 
         const loadingTask = pdfjsLib.getDocument({
-            data: data
+            url: pdfBlobUrl,
+            disableAutoFetch: true
         });
 
         activePdf = await loadingTask.promise;
@@ -1960,7 +1931,7 @@ await renderPdfPage(activePdfPage);
         document.getElementById("pdf-page-status").textContent =
             "Unable to open this PDF.";
 
-        notify(
+        alert(
             "Unable to open this PDF.\n\n" +
             error.message
         );
@@ -1989,11 +1960,6 @@ async function renderPdfPage(pageNumber) {
     const container =
         document.getElementById("pdf-reader-content");
 
-    if (pageNumber !== pdfLastRenderedPage) {
-        container.scrollTop = 0;
-        pdfLastRenderedPage = pageNumber;
-    }
-
     const baseViewport = page.getViewport({ scale: 1 });
 
     let scale = pdfZoom;
@@ -2014,7 +1980,18 @@ async function renderPdfPage(pageNumber) {
 
     const viewport = page.getViewport({ scale });
 
-    const outputScale = window.devicePixelRatio || 1;
+    let outputScale = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Browsers refuse canvases above roughly 16 million pixels.
+    const MAX_PIXELS = 16000000;
+    const pixelArea =
+        viewport.width * viewport.height * outputScale * outputScale;
+
+    if (pixelArea > MAX_PIXELS) {
+        outputScale = Math.sqrt(
+            MAX_PIXELS / (viewport.width * viewport.height)
+        );
+    }
 
     canvas.width = Math.floor(viewport.width * outputScale);
     canvas.height = Math.floor(viewport.height * outputScale);
@@ -2158,9 +2135,11 @@ activePdfBookId = null;
     canvas.height = 0;
 
     if (oldPdf) {
-        oldPdf.destroy().catch(error => {
-            console.warn("PDF cleanup:", error);
-        });
+        oldPdf.destroy()
+            .catch(error => console.warn("PDF cleanup:", error))
+            .finally(revokePdfUrl);
+    } else {
+        revokePdfUrl();
     }
 
     clearTimeout(pdfControlsTimeout);
@@ -2259,6 +2238,18 @@ document.getElementById("pdf-reader-screen")
     });
 
 
+document.getElementById("pdf-reader-screen")
+    .addEventListener("click", event => {
+
+        if (event.target.id === "pdf-reader-screen" ||
+            event.target.id === "pdf-reader-content" ||
+            event.target.id === "pdf-page-canvas") {
+
+            showPdfControls();
+
+        }
+
+    });
 
 
 /* PDF KEYBOARD NAVIGATION */
@@ -2343,171 +2334,39 @@ document.getElementById("read-pdf-btn")
     });
 
 
-/* PDF BOOKMARKS */
+/* CLOSE PDF READER */
 
-function renderPdfBookmarks() {
-    const list = document.getElementById("pdf-bookmarks-list");
-    const book = books.find(item => item.id === activePdfBookId);
-    const items = book && Array.isArray(book.pdfBookmarks) ? [...book.pdfBookmarks] : [];
+document.getElementById("close-pdf-reader")
+    .addEventListener("click", closePdfReader);
 
-    list.innerHTML = "";
 
-    if (!items.length) {
-        list.innerHTML = '<p class="no-bookmarks">No bookmarks saved yet.</p>';
-        return;
-    }
+/* PREVIOUS PDF PAGE */
 
-    items.sort((a, b) => a.page - b.page).forEach(bookmark => {
-        const item = document.createElement("div");
-        item.className = "pdf-bookmark-item";
-
-        const title = document.createElement("strong");
-        title.textContent = `Page ${bookmark.page}`;
-
-        const note = document.createElement("p");
-        note.textContent = bookmark.note || "No note";
-
-        const date = document.createElement("p");
-        date.textContent = new Date(bookmark.createdAt).toLocaleString();
-
-        const goButton = document.createElement("button");
-        goButton.textContent = "Go to page";
-        goButton.addEventListener("click", async () => {
-            document.getElementById("pdf-bookmarks-panel").hidden = true;
-            if (!activePdf) return;
-            activePdfPage = Math.min(Math.max(bookmark.page, 1), activePdf.numPages);
-            await renderPdfPage(activePdfPage);
-        });
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.addEventListener("click", async () => {
-            const current = books.find(entry => entry.id === activePdfBookId);
-            if (!current) return;
-            current.pdfBookmarks = (current.pdfBookmarks || [])
-                .filter(entry => entry.id !== bookmark.id);
-            await updateBook(current);
-            renderPdfBookmarks();
-        });
-
-        item.append(title, note, date, goButton, deleteButton);
-        list.appendChild(item);
-    });
-}
-
-document.getElementById("add-pdf-bookmark")
+document.getElementById("pdf-prev-page")
     .addEventListener("click", async () => {
 
-        if (!activePdfBookId || !activePdf) return;
+        if (!activePdf || activePdfPage <= 1) return;
 
-        const book = books.find(item => item.id === activePdfBookId);
-        if (!book) return;
+        activePdfPage--;
 
-        const note = prompt(`Add a note for this bookmark (page ${activePdfPage}):`, "");
-        if (note === null) return;
+        await renderPdfPage(activePdfPage);
 
-        if (!Array.isArray(book.pdfBookmarks)) book.pdfBookmarks = [];
-
-        book.pdfBookmarks.push({
-            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-            page: activePdfPage,
-            note: note.trim(),
-            createdAt: new Date().toISOString()
-        });
-
-        try {
-            await updateBook(book);
-            notify(`Bookmarked page ${activePdfPage}.`);
-            if (!document.getElementById("pdf-bookmarks-panel").hidden) {
-                renderPdfBookmarks();
-            }
-        } catch (error) {
-            console.error("PDF bookmark save failed:", error);
-            notify("Unable to save bookmark.");
-        }
-    });
-
-document.getElementById("show-pdf-bookmarks")
-    .addEventListener("click", () => {
-        const panel = document.getElementById("pdf-bookmarks-panel");
-        renderPdfBookmarks();
-        panel.hidden = !panel.hidden;
-    });
-
-document.getElementById("close-pdf-bookmarks")
-    .addEventListener("click", () => {
-        document.getElementById("pdf-bookmarks-panel").hidden = true;
     });
 
 
-/* PDF TAP ZONES, SWIPE AND RESIZE */
+/* NEXT PDF PAGE */
 
-let pdfTouchStart = null;
-let pdfLastSwipeAt = 0;
+document.getElementById("pdf-next-page")
+    .addEventListener("click", async () => {
 
-async function pdfGoTo(delta) {
-    if (!activePdf) return;
-    const target = activePdfPage + delta;
-    if (target < 1 || target > activePdf.numPages) return;
-    activePdfPage = target;
-    await renderPdfPage(activePdfPage);
-}
+        if (!activePdf || activePdfPage >= activePdf.numPages) return;
 
-function togglePdfControls() {
-    const screen = document.getElementById("pdf-reader-screen");
-    if (screen.classList.contains("controls-visible")) {
-        clearTimeout(pdfControlsTimeout);
-        screen.classList.remove("controls-visible");
-    } else {
-        showPdfControls();
-        clearTimeout(pdfControlsTimeout);   // stay visible until tapped away
-    }
-}
+        activePdfPage++;
 
-const pdfContentArea = document.getElementById("pdf-reader-content");
+        await renderPdfPage(activePdfPage);
 
-pdfContentArea.addEventListener("click", event => {
-    if (Date.now() - pdfLastSwipeAt < 400) return;
-    if (event.target.closest("button, select, a")) return;
+    });
 
-    const x = event.clientX;
-    const width = window.innerWidth;
-
-    if (pdfFitWidth && x < width * 0.25) pdfGoTo(-1);
-    else if (pdfFitWidth && x > width * 0.75) pdfGoTo(1);
-    else togglePdfControls();
-});
-
-pdfContentArea.addEventListener("touchstart", event => {
-    pdfTouchStart = event.touches.length === 1
-        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
-        : null;
-}, { passive: true });
-
-pdfContentArea.addEventListener("touchend", event => {
-    if (!pdfTouchStart || !pdfFitWidth) return;
-    const touch = event.changedTouches[0];
-    const dx = touch.clientX - pdfTouchStart.x;
-    const dy = touch.clientY - pdfTouchStart.y;
-    pdfTouchStart = null;
-
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) {
-        pdfLastSwipeAt = Date.now();
-        pdfGoTo(dx < 0 ? 1 : -1);
-    }
-}, { passive: true });
-
-let pdfResizeTimeout = null;
-
-window.addEventListener("resize", () => {
-    clearTimeout(pdfResizeTimeout);
-    pdfResizeTimeout = setTimeout(() => {
-        const overlay = document.getElementById("pdf-reader-overlay");
-        if (!overlay.hidden && activePdf && pdfFitWidth) {
-            renderPdfPage(activePdfPage);
-        }
-    }, 200);
-});
 
 /* =====================================
    BOOKMARK MANAGEMENT
@@ -2539,7 +2398,7 @@ async function saveBookmark(bookmark) {
 
         console.error("Bookmark save failed:", error);
 
-        notify("Unable to save bookmark.");
+        alert("Unable to save bookmark.");
 
     }
 }
@@ -2630,7 +2489,7 @@ document.getElementById("add-bookmark-btn")
         const currentCfi = pendingReadingCfi || lastSavedCfi;
 
         if (!currentCfi) {
-            notify("The current reading position is not available yet.");
+            alert("The current reading position is not available yet.");
             return;
         }
 
@@ -2688,7 +2547,7 @@ async function openEpubReader(bookId) {
     const book = books.find(item => item.id === bookId);
 
     if (!book || !(book.file instanceof Blob)) {
-        notify("The original EPUB file is unavailable.");
+        alert("The original EPUB file is unavailable.");
         return;
     }
 
@@ -2770,11 +2629,6 @@ document.getElementById("bookmarks-panel").hidden = true;
         // Keyboard input from inside the EPUB iframe.
         activeRendition.on("keyup", handleReaderKeyboard);
 
-        // Touch: tap zones + swipe.
-        activeRendition.on("click", handleEpubTap);
-        activeRendition.on("touchstart", handleEpubTouchStart);
-        activeRendition.on("touchend", handleEpubTouchEnd);
-
 
         // Register reading themes.
         activeRendition.themes.register("light", {
@@ -2850,15 +2704,14 @@ document.getElementById("bookmarks-panel").hidden = true;
 /* BUILD PRECISE TABLE OF CONTENTS POSITIONS */
 
 const tocTargets = [];
-const epubInstance = activeEpub;
 
 async function collectTocTargets(items) {
 
     for (const item of items) {
 
-        if (activeEpub !== epubInstance) return;
+        if (!activeEpub) return;
 
-        const section = epubInstance.spine.get(item.href);
+        const section = activeEpub.spine.get(item.href);
 
         if (section) {
 
@@ -2866,7 +2719,7 @@ async function collectTocTargets(items) {
 
                 // Load the XHTML document containing this TOC target.
                 await section.load(
-                    epubInstance.load.bind(epubInstance)
+                    activeEpub.load.bind(activeEpub)
                 );
 
                 // Separate the document path and fragment identifier.
@@ -2909,6 +2762,19 @@ async function collectTocTargets(items) {
                     error
                 );
 
+            } finally {
+
+                // Free the parsed chapter (except the one on screen).
+                const shownIndex =
+                    activeRendition?.location?.start?.index;
+
+                if (section.index !== shownIndex) {
+                    section.unload();
+                }
+
+                // Let the UI breathe between chapters.
+                await new Promise(resolve => setTimeout(resolve, 0));
+
             }
         }
 
@@ -2919,15 +2785,18 @@ async function collectTocTargets(items) {
     }
 }
 
-// Resolve chapter positions in the background so the book opens immediately.
-collectTocTargets(navigation.toc)
-    .catch(error => console.warn("TOC position scan stopped:", error));
+// TOC positions are resolved in the background after display.
 
 
         // Resume from the last saved position, if available.
 const savedCfi = book.lastReadCfi || null;
 
 await activeRendition.display(savedCfi || undefined);
+
+        // Resolve chapter positions without blocking the reader.
+        collectTocTargets(navigation.toc).catch(error =>
+            console.warn("TOC scan failed:", error)
+        );
 
 lastSavedCfi = savedCfi;
 
@@ -3034,7 +2903,7 @@ if (currentCfi && currentCfi !== lastSavedCfi) {
         document.getElementById("reader-status").textContent =
             "Unable to open this book.";
 
-        notify(
+        alert(
             "Unable to open this EPUB.\n\n" +
             error.message
         );
@@ -3240,177 +3109,6 @@ document.addEventListener("keydown", event => {
 
     handleReaderKeyboard(event);
 });
-
-
-
-/* =====================================
-   EPUB TAP ZONES AND SWIPE
-===================================== */
-
-let epubTouchStart = null;
-let epubLastSwipeAt = 0;
-
-function toggleReaderControls() {
-    if (readerScreen.classList.contains("controls-visible")) {
-        clearTimeout(toolbarTimeout);
-        readerScreen.classList.remove("controls-visible");
-    } else {
-        showReaderControls();
-        clearTimeout(toolbarTimeout);   // stay visible until tapped away
-    }
-}
-
-function handleEpubTap(event) {
-    if (!activeRendition) return;
-    if (Date.now() - epubLastSwipeAt < 400) return;
-    if (event.target && event.target.closest && event.target.closest("a")) return;
-
-    const view = event.view || event.target?.ownerDocument?.defaultView;
-    const selection = view?.getSelection?.();
-    if (selection && !selection.isCollapsed) return;
-
-    // The chapter iframe is as wide as all its pages, so subtract the scroll offset.
-    const container = document.querySelector("#epub-viewer .epub-container");
-    const width = container ? container.clientWidth : window.innerWidth;
-    const x = event.clientX - (container ? container.scrollLeft : 0);
-
-    if (x < width * 0.25) activeRendition.prev();
-    else if (x > width * 0.75) activeRendition.next();
-    else toggleReaderControls();
-}
-
-function handleEpubTouchStart(event) {
-    const touch = event.changedTouches && event.changedTouches[0];
-    epubTouchStart = touch && event.touches.length === 1
-        ? { x: touch.screenX, y: touch.screenY }
-        : null;
-}
-
-function handleEpubTouchEnd(event) {
-    if (!epubTouchStart || !activeRendition) return;
-    const touch = event.changedTouches[0];
-    const dx = touch.screenX - epubTouchStart.x;
-    const dy = touch.screenY - epubTouchStart.y;
-    epubTouchStart = null;
-
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) {
-        epubLastSwipeAt = Date.now();
-        if (dx < 0) activeRendition.next();
-        else activeRendition.prev();
-    }
-}
-
-
-/* =====================================
-   TOAST MESSAGES
-===================================== */
-
-function notify(message) {
-    let container = document.getElementById("toast-container");
-
-    if (!container) {
-        container = document.createElement("div");
-        container.id = "toast-container";
-        container.className = "toast-container";
-        document.body.appendChild(container);
-    }
-
-    const toast = document.createElement("div");
-    toast.className = "toast";
-    if (/unable|failed|error/i.test(message)) toast.classList.add("error");
-    toast.textContent = message;
-    container.appendChild(toast);
-
-    setTimeout(() => toast.remove(), 4200);
-}
-
-
-/* =====================================
-   SETTINGS, STORAGE PROTECTION, INSTALL
-===================================== */
-
-function formatBytes(bytes) {
-    if (bytes < 1024 * 1024 * 1024) return formatFileSize(bytes);
-    return (bytes / (1024 ** 3)).toFixed(2) + " GB";
-}
-
-async function requestPersistence() {
-    try {
-        return navigator.storage && navigator.storage.persist
-            ? await navigator.storage.persist()
-            : false;
-    } catch {
-        return false;
-    }
-}
-
-async function refreshSettings() {
-    const totalBytes = books.reduce((sum, book) => sum + (book.fileSize || 0), 0);
-
-    let text = `${books.length} books · ${formatBytes(totalBytes)} of book files`;
-
-    if (navigator.storage && navigator.storage.estimate) {
-        const { usage, quota } = await navigator.storage.estimate();
-        text += `\nBrowser storage used: ${formatBytes(usage || 0)} of ${formatBytes(quota || 0)} available`;
-    }
-
-    document.getElementById("settings-storage").textContent = text;
-
-    const status = document.getElementById("settings-persist-status");
-    const button = document.getElementById("persist-btn");
-
-    if (navigator.storage && navigator.storage.persisted) {
-        const persisted = await navigator.storage.persisted();
-        status.textContent = persisted
-            ? "✓ Protected: your browser won't clear this library automatically."
-            : "Not yet protected: the browser may clear your library if the device runs low on space.";
-        button.hidden = persisted;
-    } else {
-        status.textContent = "This browser doesn't support storage protection. Keep regular backups.";
-        button.hidden = true;
-    }
-}
-
-document.getElementById("persist-btn").addEventListener("click", async () => {
-    const granted = await requestPersistence();
-    notify(granted
-        ? "Library protected from automatic cleanup."
-        : "Your browser didn't grant protection. Installing the app to your home screen usually helps.");
-    refreshSettings();
-});
-
-document.getElementById("settings-backup-btn")
-    .addEventListener("click", () => document.getElementById("backup-btn").click());
-
-document.getElementById("settings-restore-btn")
-    .addEventListener("click", () => document.getElementById("restore-btn").click());
-
-let deferredInstallPrompt = null;
-
-window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    document.getElementById("install-app-btn").hidden = false;
-});
-
-window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    document.getElementById("install-app-btn").hidden = true;
-});
-
-document.getElementById("install-app-btn").addEventListener("click", async () => {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    document.getElementById("install-app-btn").hidden = true;
-});
-
-if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(error => {
-        console.warn("Service worker registration failed:", error);
-    });
-}
 
 
 startApplication();
